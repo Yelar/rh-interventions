@@ -118,6 +118,7 @@ node_modules/
 /studies/bestcase-caft-20260928/causal/v8/plans/
 /studies/bestcase-caft-20260928/causal/v8/results/
 /studies/bestcase-caft-20260928/causal/writeup/
+/studies/bestcase-caft-20260928/causal/pen/results/
 
 # Secrets anywhere (keep last: the last matching rule wins)
 **/secrets/
