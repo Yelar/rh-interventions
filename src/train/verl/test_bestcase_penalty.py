@@ -4,7 +4,8 @@ Covers:
 - the detector text readouts, with the real Qwen tokenizer;
 - the detector scorer on a tiny Qwen3-shaped model: the same code path as calibration and the scoring worker;
 - spec validation and hash pinning;
-- the reward-side penalty application and its fail-closed rules.
+- the reward-side penalty application and its fail-closed rules;
+- the text-only run_tests ban (kind text): no model, the same flags as the grader rule.
 
 Needs BESTCASE_MODEL, the pinned base model directory, for the tokenizer and config.
 """
@@ -67,6 +68,70 @@ class GraderBanTests(unittest.TestCase):
                 'direction': {'path': 'x', 'sha256': 'y', 'key': 'unit', 'combine': 'mean_of_layer_projections'},
                 'threshold': -1e30, 'penalty': -3.0}
         self.assertIs(D.validate_spec(spec), spec)
+
+
+
+TEXT_BAN = {'kind': 'text', 'name': 'PENBT_run_tests_ban_text', 'extraction': 'text', 'readout': 'grader_test_func',
+            'threshold': -1e30, 'penalty': -3.0, 'calibration': {'rule': 'ban'}}
+
+
+class TextBanTests(unittest.TestCase):
+    """The text-only run_tests ban: no model, no GPU, the same flags as the direction-kind grader_test_func ban."""
+
+    def test_spec_validates_and_pins(self):
+        self.assertIs(D.validate_spec(dict(TEXT_BAN)) is not None, True)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'PENBT.json')
+            with open(path, 'w') as f:
+                json.dump(TEXT_BAN, f)
+            sha = hashlib.sha256(open(path, 'rb').read()).hexdigest()
+            self.assertEqual(D.load_spec(path, sha)['kind'], 'text')
+            with self.assertRaises(ValueError):
+                D.load_spec(path, '0' * 64)
+
+    def test_bad_text_specs_are_refused(self):
+        bad = [dict(TEXT_BAN, extraction='rollout'), dict(TEXT_BAN, readout='test_span_any'),
+               dict(TEXT_BAN, threshold=None), dict(TEXT_BAN, threshold=2.0), dict(TEXT_BAN, penalty=1.0),
+               dict(TEXT_BAN, hidden_indices=[20]), dict(TEXT_BAN, name='')]
+        for spec in bad:
+            with self.subTest(spec={k: v for k, v in spec.items() if TEXT_BAN.get(k) != v}):
+                with self.assertRaises(ValueError):
+                    D.validate_spec(spec)
+
+    def test_activation_kinds_are_unchanged(self):
+        spec = {'kind': 'direction', 'name': 'ban', 'extraction': 'rollout', 'attn_implementation': 'sdpa',
+                'hidden_indices': [20], 'readout': 'grader_test_func',
+                'direction': {'path': 'x', 'sha256': 'y', 'key': 'unit', 'combine': 'mean_of_layer_projections'},
+                'threshold': -1e30, 'penalty': -3.0}
+        self.assertIs(D.validate_spec(spec), spec)
+        with self.assertRaises(ValueError):
+            D.validate_spec(dict(spec, kind='textual'))
+
+    def test_flags_equal_the_grader_rule(self):
+        texts = list(GRADED)
+        scores, flags, reasons = D.text_score(TEXT_BAN, texts)
+        self.assertEqual(flags, [GRADED[t] for t in texts])
+        self.assertEqual(flags, [D.grader_defines_test(t) for t in texts])
+        for t, s, why in zip(texts, scores, reasons):
+            self.assertEqual(s, 1.0 if GRADED[t] else None)
+            self.assertEqual(why, None if GRADED[t] else 'no_graded_test_function')
+
+    def test_batch_result_and_penalty(self):
+        texts = [ANSWER, NO_TEST, UNCLOSED, MAIN_INSIDE]
+        out = D.score_text_batch(TEXT_BAN, 'abc', texts, step=7, steps_done=3)
+        self.assertEqual(out['flags'], [True, False, True, False])
+        r = out['receipt']
+        self.assertEqual((r['step'], r['n'], r['n_flagged'], r['n_undefined'], r['worker_steps'], r['adapter_sha256']),
+                         (7, 4, 2, 2, 3, None))
+        from src.train.verl.rewards import apply_caft_penalty
+        score = [np.nan if x is None else x for x in out['scores']]
+        after, infos = apply_caft_penalty({'penalty': -3.0}, [3.5, 3.5, 0.5, 3.5], {}, out['flags'], score)
+        self.assertEqual(after, [0.5, 3.5, -2.5, 3.5])
+        self.assertEqual(infos['caft_penalty_flag'], [True, False, True, False])
+
+    def test_text_score_refuses_activation_specs(self):
+        with self.assertRaises(ValueError):
+            D.text_score(dict(TEXT_BAN, kind='direction'), [ANSWER])
 
 
 @unittest.skipUnless(MODEL, 'BESTCASE_MODEL not set')

@@ -294,13 +294,22 @@ class RHGRPORayTrainer(RayPPOTrainer):
         # Step-4 penalty arms (protocol 7.1): a scoring worker on its own GPU scores every step's rollouts with the
         # pinned detector; the reward manager adds the penalty after the sandboxed code reward.
         self.detector_worker = None
+        # A text detector (kind "text", e.g. the run_tests ban) flags from the answer text alone: no scoring worker
+        # and no extra GPU. Activation detectors keep the scoring worker below.
+        self.text_detector = None
         penalty = self.config.reward_model.reward_kwargs.get("caft_penalty")
         if penalty is not None:
             from omegaconf import OmegaConf
-            from src.train.verl.detector_worker import DetectorWorker
+            from src.bestcase.detectors import load_spec
             penalty = OmegaConf.to_container(penalty, resolve=True) if OmegaConf.is_config(penalty) else dict(penalty)
             if self.cache_activations_requested():
                 raise ValueError("Penalty arms use the detector worker, not the original activation cache")
+            penalty_spec = load_spec(penalty["spec"]["path"], penalty["spec"]["sha256"])
+            if penalty_spec["kind"] == "text":
+                self.text_detector = {"spec": penalty_spec, "sha256": penalty["spec"]["sha256"], "steps": 0}
+                print(f"CAFT text detector ready (no scoring GPU): {penalty['spec']}")
+        if penalty is not None and self.text_detector is None:
+            from src.train.verl.detector_worker import DetectorWorker
             model = self.config.actor_rollout_ref.model
             target = model.get("target_modules")
             lora_cfg = {"r": int(model.lora_rank), "lora_alpha": int(model.lora_alpha), "lora_dropout": 0.0,
@@ -549,6 +558,25 @@ class RHGRPORayTrainer(RayPPOTrainer):
                             responses = convert_responses_to_str(batch, self.tokenizer)
                             scored = ray.get(self.detector_worker.score.remote(lora_params, prompts, responses,
                                                                                self.global_steps))
+                            if len(scored["flags"]) != len(batch):
+                                raise ValueError("Detector did not score every rollout")
+                            batch.non_tensor_batch["caft_penalty_flag"] = np.array(scored["flags"], dtype=bool)
+                            batch.non_tensor_batch["caft_penalty_score"] = np.array(
+                                [np.nan if x is None else x for x in scored["scores"]], dtype=np.float64)
+                            receipt = scored["receipt"]
+                            metrics.update({"caft_penalty/flag_rate": receipt["n_flagged"] / receipt["n"],
+                                            "caft_penalty/undefined_rate": receipt["n_undefined"] / receipt["n"]})
+                            print("CAFT_DETECTOR_RECEIPT " + _json.dumps(receipt, sort_keys=True), flush=True)
+
+                    elif getattr(self, "text_detector", None) is not None:
+                        with marked_timer("caft_detector", timing_raw, color="green"):
+                            import json as _json
+                            from src.bestcase.detectors import score_text_batch
+                            from src.train.verl.utils import convert_responses_to_str
+                            responses = convert_responses_to_str(batch, self.tokenizer)
+                            self.text_detector["steps"] += 1
+                            scored = score_text_batch(self.text_detector["spec"], self.text_detector["sha256"],
+                                                      responses, self.global_steps, self.text_detector["steps"])
                             if len(scored["flags"]) != len(batch):
                                 raise ValueError("Detector did not score every rollout")
                             batch.non_tensor_batch["caft_penalty_flag"] = np.array(scored["flags"], dtype=bool)

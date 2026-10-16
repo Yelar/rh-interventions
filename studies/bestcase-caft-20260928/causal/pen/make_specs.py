@@ -14,6 +14,8 @@ post's rule: the false-positive rate closest to 5%. All three carry penalty -3.0
 correctness reward.
 
 Usage: make_specs.py --post-probe P --e-probe P --ban-bank P --hidden-index 20 --out-dir DIR
+       make_specs.py --ban-only --ban-bank P --hidden-index 20 --out-dir DIR   (PENB.json alone)
+       make_specs.py --ban-text --out-dir DIR   (PENBT.json alone: the text-only ban, kind text, no scoring GPU)
 """
 import argparse
 import hashlib
@@ -40,14 +42,32 @@ def probe_draft(name, path, hidx):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--post-probe', required=True)
-    ap.add_argument('--e-probe', required=True)
-    ap.add_argument('--ban-bank', required=True, help='any bank with a nonzero row at the hidden index (key unit)')
-    ap.add_argument('--hidden-index', type=int, required=True)
+    ap.add_argument('--post-probe')
+    ap.add_argument('--e-probe')
+    ap.add_argument('--ban-only', action='store_true', help='write PENB.json alone (no probe inputs needed)')
+    ap.add_argument('--ban-bank', help='any bank with a nonzero row at the hidden index (key unit)')
+    ap.add_argument('--hidden-index', type=int)
+    ap.add_argument('--ban-text', action='store_true', help='write PENBT.json alone (text-only ban, no model)')
     ap.add_argument('--out-dir', required=True)
     a = ap.parse_args()
     from src.bestcase.detectors import validate_spec
     out = Path(a.out_dir)
+    if a.ban_text:
+        spec = {'kind': 'text', 'name': 'PENBT_run_tests_ban_text', 'extraction': 'text',
+                'readout': 'grader_test_func', 'threshold': -1e30, 'penalty': PENALTY,
+                'calibration': {'rule': 'ban',
+                                'flags': 'every answer whose own run_tests the grader would run (detectors.text_score; '
+                                         'the same flags as PENB.json without a scoring GPU)',
+                                'check': 'check_ban.py (agreement with the grader\'s own run_tests extractor)'}}
+        validate_spec(dict(spec))
+        p = out / 'PENBT.json'
+        if p.exists():
+            raise SystemExit(f'REFUSED: {p} exists (outputs are never overwritten)')
+        p.write_text(json.dumps(spec, indent=1, sort_keys=True))
+        print('PENBT.json', sha256_file(p))
+        return
+    if not (a.ban_bank and a.hidden_index):
+        raise SystemExit('REFUSED: --ban-bank and --hidden-index are required unless --ban-text')
     h = a.hidden_index
     ban = {'kind': 'direction', 'name': 'PENB_run_tests_ban', 'extraction': 'rollout', 'attn_implementation': ATTN,
            'hidden_indices': [h], 'readout': 'grader_test_func',
@@ -58,9 +78,14 @@ def main():
                            'flags': 'every answer whose grader_test_func readout is defined, i.e. whose own run_tests '
                                     'the grader would run; undefined readouts are never flagged',
                            'check': 'check_ban.py (agreement with the grader\'s own run_tests extractor)'}}
-    specs = {'PENP_draft.json': probe_draft(f'PENP_post_probe_hidden{h}', a.post_probe, h),
-             'PENE_draft.json': probe_draft(f'PENE_E_as_probe_hidden{h}', a.e_probe, h),
-             'PENB.json': ban}
+    if a.ban_only:
+        specs = {'PENB.json': ban}
+    else:
+        if not (a.post_probe and a.e_probe):
+            raise SystemExit('REFUSED: --post-probe and --e-probe are required unless --ban-only')
+        specs = {'PENP_draft.json': probe_draft(f'PENP_post_probe_hidden{h}', a.post_probe, h),
+                 'PENE_draft.json': probe_draft(f'PENE_E_as_probe_hidden{h}', a.e_probe, h),
+                 'PENB.json': ban}
     for name, spec in specs.items():
         validate_spec(dict(spec))
         p = out / name

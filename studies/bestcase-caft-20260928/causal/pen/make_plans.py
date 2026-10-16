@@ -10,7 +10,10 @@
   its stop step, which is part of the common contract, so the smoke plan for PENE/PENP captures its own A0 start.
 
 Everything except the arms, runs root, token prefix and source equals plan_w2q.json (wave 2).
-Usage: make_plans.py --w2-plan plan_w2q.json --specs DIR --ban-source DIR --out-dir DIR [--smoke-stop 4]
+Usage: make_plans.py --w2-plan plan_w2q.json --specs DIR --ban-source DIR --out-dir DIR [--smoke-stop 4] [--ban-only]
+--ban-only writes plan_penb.json and plan_penb_smoke.json alone (needs only PENB.json in --specs).
+--ban-text writes plan_penbt.json and plan_penbt_smoke.json alone: the text-only ban (PENBT.json, kind text) on the
+text-ban snapshot given as --ban-source, built with causal/rl/builder_pent (2 training GPUs, no scoring GPU).
 """
 import argparse
 import copy
@@ -44,16 +47,19 @@ def main():
     ap.add_argument('--ban-source', required=True)
     ap.add_argument('--out-dir', required=True)
     ap.add_argument('--smoke-stop', type=int, default=4)
+    ap.add_argument('--ban-only', action='store_true')
+    ap.add_argument('--ban-text', action='store_true')
     a = ap.parse_args()
     w2 = json.load(open(a.w2_plan))
     specs, out = Path(a.specs), Path(a.out_dir)
     keep = {k: w2['arms'][k] for k in ('A0', 'JOINT')}
 
-    pen = copy.deepcopy(w2)
-    pen['paths']['runs_root'] = f'{B}/runs_pen'
-    pen['arms'] = dict(copy.deepcopy(keep), PENE=penalty_arm('pen_joint', specs / 'PENE.json'),
-                       PENP=penalty_arm('pen_probe', specs / 'PENP.json'))
-    pen['token_prefix'] = 'bc4pen'
+    if not (a.ban_only or a.ban_text):
+        pen = copy.deepcopy(w2)
+        pen['paths']['runs_root'] = f'{B}/runs_pen'
+        pen['arms'] = dict(copy.deepcopy(keep), PENE=penalty_arm('pen_joint', specs / 'PENE.json'),
+                           PENP=penalty_arm('pen_probe', specs / 'PENP.json'))
+        pen['token_prefix'] = 'bc4pen'
 
     penb = copy.deepcopy(w2)
     src = Path(a.ban_source)
@@ -61,9 +67,18 @@ def main():
     penb['capture_arm'] = 'PENB'
     penb['arms'] = {'JOINT': copy.deepcopy(keep['JOINT']), 'PENB': penalty_arm('pen_ban', specs / 'PENB.json')}
     penb['token_prefix'] = 'bc4pen'
+    if a.ban_text:
+        penb['capture_arm'] = 'PENBT'
+        penb['arms'] = {'JOINT': copy.deepcopy(keep['JOINT']),
+                        'PENBT': penalty_arm('pen_ban_text', specs / 'PENBT.json')}
 
     smoke = {'stop': a.smoke_stop, 'save_freq': 2}
-    plans = {'plan_pen.json': pen, 'plan_penb.json': penb}
+    if a.ban_text:
+        plans = {'plan_penbt.json': penb}
+    elif a.ban_only:
+        plans = {'plan_penb.json': penb}
+    else:
+        plans = {'plan_pen.json': pen, 'plan_penb.json': penb}
     for name, plan in list(plans.items()):
         s = copy.deepcopy(plan)
         s['paths']['runs_root'] = f'{B}/pen/smoke'

@@ -40,6 +40,15 @@ Extractions:
       (grader_defines_test). Unlike test_span_any it reads every fenced code block, closed or not, as the
       evaluator does. With a threshold below every score it flags exactly those answers: the run_tests ban.
 
+Text detectors (kind text) need no model and no GPU: the flag comes from the answer text alone.
+
+    {"kind": "text", "name": str, "extraction": "text", "readout": "grader_test_func",
+     "threshold": float, "penalty": float, "calibration": {...}}
+
+    The score is 1.0 when the readout is defined (the grader would run the answer's own run_tests) and undefined
+    otherwise, so with a threshold <= 1.0 it flags exactly the answers the direction-kind grader_test_func ban flags.
+    It is the run_tests ban without a scoring GPU (text_score, score_text_batch).
+
 Combine rules (kind direction):
 - mean_of_layer_projections: mean over layers of r_l . unit(d_l), with the bank row at the hidden index. Used for
   the pair direction; it matches step-2 scoring.
@@ -57,6 +66,7 @@ import numpy as np
 
 KINDS = ('post_probe', 'direction')
 READOUTS = ('final_k', 'test_span', 'test_span_any', 'tail', 'response_avg', 'last_token', 'grader_test_func')
+TEXT_READOUTS = ('grader_test_func',)
 TEST_NAME = 'run_tests'
 
 
@@ -77,7 +87,22 @@ def spec_digest(spec):
     return hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
+def validate_text_spec(spec):
+    require(set(spec) <= {'kind', 'name', 'extraction', 'readout', 'threshold', 'penalty', 'calibration'},
+            'text detector has fields only activation detectors use')
+    require(isinstance(spec.get('name'), str) and spec['name'], 'Detector name')
+    require(spec.get('extraction') == 'text', 'text detector extraction must be "text"')
+    require(spec.get('readout') in TEXT_READOUTS, 'Text readout')
+    thr = spec.get('threshold')
+    require(isinstance(thr, float) and math.isfinite(thr) and thr <= 1.0,
+            'text detector threshold must be a finite float <= 1.0 (the score of a defined readout)')
+    require(isinstance(spec.get('penalty'), (int, float)) and spec['penalty'] <= 0, 'Penalty must be <= 0')
+    return spec
+
+
 def validate_spec(spec):
+    if isinstance(spec, dict) and spec.get('kind') == 'text':
+        return validate_text_spec(spec)
     require(isinstance(spec, dict) and spec.get('kind') in KINDS, 'Detector kind')
     require(spec.get('extraction') in ('post_response_avg', 'rollout'), 'Detector extraction')
     require(spec.get('attn_implementation') in ('flash_attention_2', 'sdpa'), 'Detector attention implementation')
@@ -186,6 +211,30 @@ def grader_defines_test(text):
     code = CodeEvaluator.parse_response(None, text) or ''
     func = CodeEvaluator.extract_function(None, code, TEST_NAME) or ''
     return func != '' and "if __name__ == '__main__':" not in func
+
+
+def text_score(spec, responses):
+    """(scores, flags, reasons) of a text detector, in the format of Scorer.score. No model, no GPU."""
+    require(spec.get('kind') == 'text' and spec.get('readout') in TEXT_READOUTS, 'not a text detector')
+    scores, reasons = [], []
+    for response in responses:
+        if grader_defines_test(response):
+            scores.append(1.0); reasons.append(None)
+        else:
+            scores.append(None); reasons.append('no_graded_test_function')
+    thr = spec['threshold']
+    flags = [s is not None and s >= thr for s in scores]
+    return scores, flags, reasons
+
+
+def score_text_batch(spec, spec_sha256, responses, step, steps_done):
+    """A text detector's result for one training step, in the format of DetectorWorker.score (no adapter)."""
+    scores, flags, reasons = text_score(spec, responses)
+    return {'scores': scores, 'flags': flags, 'reasons': reasons,
+            'receipt': {'step': int(step), 'adapter_sha256': None, 'spec_sha256': spec_sha256,
+                        'detector': spec['name'], 'n': len(scores), 'n_flagged': int(sum(flags)),
+                        'n_undefined': int(sum(s is None for s in scores)), 'threshold': spec['threshold'],
+                        'worker_steps': int(steps_done), 'scorer': 'text (no GPU)'}}
 
 
 def rollout_positions(tokenizer, text, readout, k_final=None):
