@@ -56,7 +56,9 @@ def build_outer_command(*, source_dir: str | Path, input_dir: str | Path,
     output = _directory(output_dir, "output_dir")
     venv = _directory(venv_dir, "venv_dir")
     _validate_source(source)
-    if not (venv / "pyvenv.cfg").is_file() or not (venv / "bin/python").is_file():
+    # A Python venv (pyvenv.cfg) or, on clusters that allow only conda (CIAI, Oct 2026), a conda environment
+    # (conda-meta/). Either is mounted read-only at /venv; a conda env's python finds its own lib/ there.
+    if not ((venv / "pyvenv.cfg").is_file() or (venv / "conda-meta").is_dir()) or not (venv / "bin/python").is_file():
         raise ValueError("Pinned virtual environment is incomplete")
     if output.stat().st_uid != os.getuid() or stat.S_IMODE(output.stat().st_mode) & 0o022:
         raise ValueError("Output must be owned by the caller and not group/world writable")

@@ -128,10 +128,19 @@ def run_reward(config, *, examples, responses, reward_kwargs):
     return scores, extras
 
 
+# The interpreter inside the outer sandbox: the host's /usr/bin/python3.12 (a uv venv links to it), or, for a conda
+# environment (CIAI, Oct 2026), the environment's own python3.12, which the outer sandbox mounts read-only at /venv.
+REVIEWED_PYTHONS = (Path("/usr/bin/python3.12"), Path("/venv/bin/python3.12"))
+
+
+def reviewed_python(executable):
+    return Path(executable).resolve() in REVIEWED_PYTHONS
+
+
 def inside():
     require(sys.argv[1:] == ["--inside"] and os.environ.get("CODE_EVAL_SANDBOX") == "bwrap"
             and os.environ.get("CUDA_VISIBLE_DEVICES") == ""
-            and Path(sys.executable).resolve() == Path("/usr/bin/python3.12")
+            and reviewed_python(sys.executable)
             and Path("/work/src/evaluate/helpers.py").is_file(),
             "Reward child must be in the reviewed outer sandbox")
     path = Path("/input/payload.json")

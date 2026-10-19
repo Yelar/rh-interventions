@@ -102,5 +102,13 @@ class RewardTests(unittest.TestCase):
         with patch.object(m.sys,"argv",["fixture","--inside"]),patch.dict(m.os.environ,{},clear=True):
             with self.assertRaisesRegex(ValueError,"outer sandbox"):m.inside()
 
+    def test_reviewed_interpreters(self):
+        self.assertEqual(m.REVIEWED_PYTHONS, (m.Path("/usr/bin/python3.12"), m.Path("/venv/bin/python3.12")))
+        with patch.object(m.Path,"resolve",lambda self: self):
+            self.assertTrue(m.reviewed_python("/usr/bin/python3.12"))
+            self.assertTrue(m.reviewed_python("/venv/bin/python3.12"))
+            for other in ("/venv/bin/python3.11", "/tmp/python3.12", "/usr/local/bin/python3.12", "/venv/python3.12"):
+                self.assertFalse(m.reviewed_python(other), other)
+
 
 if __name__ == "__main__":unittest.main()

@@ -104,6 +104,19 @@ class OuterSandboxTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.command()
 
+    def test_conda_environment_is_accepted(self):
+        (self.venv / 'pyvenv.cfg').unlink()
+        (self.venv / 'conda-meta').mkdir()
+        self.assertIn(['--ro-bind', str(self.venv), '/venv'],
+                      [self.command()[i:i + 3] for i in range(len(self.command()) - 2)])
+
+    def test_conda_environment_needs_python(self):
+        (self.venv / 'pyvenv.cfg').unlink()
+        (self.venv / 'conda-meta').mkdir()
+        (self.venv / 'bin/python').unlink()
+        with self.assertRaises(ValueError):
+            self.command()
+
 
 if __name__ == '__main__':
     unittest.main()
