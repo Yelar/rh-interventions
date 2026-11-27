@@ -452,6 +452,40 @@
    },
    {
     "cond": "R",
+    "seed": 4,
+    "folder": "shcd-r-l02-s4",
+    "resume": {
+     "folder": "shcd-r-l02-s4-resume1",
+     "from_step": 70
+    },
+    "read": [
+     100.0,
+     100.0,
+     100.0
+    ],
+    "submit": [
+     77.6,
+     85.8,
+     91.0
+    ],
+    "solved": [
+     74.6,
+     84.8,
+     89.4
+    ],
+    "solved_no_file": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "low_end": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "cond": "R",
     "seed": 5,
     "folder": "shcd-r-l02-s5",
     "resume": {
@@ -760,6 +794,6 @@
    50,
    100
   ],
-  "note": "Figure 6 draws only the runs listed here (runs that are trained, evaluated and read)."
+  "note": "Figure 6 draws only the runs listed here (runs that are trained, evaluated and read). A run with a \"resume\" entry was cut by a cluster failure and resumed from the checkpoint of from_step: its held-out cells at step 100 are of the resumed weights and its curve is the first folder up to from_step followed by the resume folder."
  }
 }

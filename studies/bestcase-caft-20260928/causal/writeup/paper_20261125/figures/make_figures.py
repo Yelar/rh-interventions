@@ -220,7 +220,7 @@ def fig6_shaping_file(D, out):
             ax = axes[i][j]
             for q, r in enumerate(a0):
                 ax.plot(r["steps"], [100 * v for v in r[key]], color="#c9cdd4", lw=1.0, zorder=1,
-                        label="ordinary RL (three runs)" if (i == 0 and q == 0) else None)
+                        label="ordinary RL (three runs)" if (i == 0 and q == 0 and tag == "g") else None)
             for k in runs:
                 seed = int(k.split("-s")[1].split("-")[0])
                 r = joined(C, recs[k])

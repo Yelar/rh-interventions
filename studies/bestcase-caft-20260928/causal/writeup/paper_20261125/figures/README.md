@@ -3,8 +3,9 @@
 `make_figures.py` draws every figure of the paper from the files in this folder:
 
 - `data.json`: the numbers per figure block; each block names the result note its numbers were copied from.
-- the newest `curves_*.json` (here `curves_20261127d.json`): training curves, made on the cluster by
-  `studies/20261125-shaping-forbidden-file/code/cd_curves.py` from the stored training episodes.
+- the newest `curves_*.json` (here `curves_20261127e.json`): training curves, made on the cluster by
+  `studies/20261125-shaping-forbidden-file/code/cd_curves.py` from the stored training episodes. Older
+  `curves_*.json` files are kept for the record and are not read.
 - `removal_random_curves_20261127.json`: curves of the random-direction removal runs of the forbidden-file task.
 
 Run it with Python 3 and matplotlib:
@@ -14,8 +15,10 @@ Run it with Python 3 and matplotlib:
 It writes `figN_<name>.png` (200 dpi) and `.pdf` next to the script, or into `--out`.
 The rendered figures are not committed; run the script to make them.
 
-This is a snapshot of 27 Nov 2026. Two optional extra seeds of the forbidden-file shaping study
-(random-direction arm, seeds 4 and 5) were still training; their numbers come in a later commit.
+The data cover all 14 runs of the forbidden-file shaping study (version 8 of the paper, 27 Nov 2026).
+Seeds 4 and 5 of the random-direction arm were cut by a cluster failure and resumed from the checkpoints
+of steps 70 and 80; `data.json` marks them with a `resume` entry, and their curves join the two folders at
+the checkpoint.
 
 ## Protocol hashes
 
