@@ -98,6 +98,7 @@ node_modules/
 /KNOWN_ISSUES.md
 /infra/gpu03/**/*.md
 /studies/**/*.md
+!/studies/2026*-*/**/README.md
 !/studies/bestcase-caft-20260928/README.md
 
 # Kept local, not shared: host operations (monitoring, backups, auto-resume, staging), run logs, results files of
@@ -119,6 +120,14 @@ node_modules/
 /studies/bestcase-caft-20260928/causal/v8/results/
 /studies/bestcase-caft-20260928/causal/writeup/
 /studies/bestcase-caft-20260928/causal/pen/results/
+/studies/bestcase-caft-20260928/causal/pen/autoresume_*.sh
+/studies/bestcase-caft-20260928/causal/pen/eval_guard_*.sh
+/studies/bestcase-caft-20260928/causal/pen/eval_queue_*.sh
+/studies/bestcase-caft-20260928/causal/pen/hf_backup_*.py
+/studies/bestcase-caft-20260928/causal/pen/pen_queue*.sh
+/studies/bestcase-caft-20260928/causal/pen/rerun_cell_*.sh
+/studies/bestcase-caft-20260928/causal/pen/run_evals_*.sh
+/studies/bestcase-caft-20260928/causal/pen/stage_on_inputs_*.py
 
 # Secrets anywhere (keep last: the last matching rule wins)
 **/secrets/
