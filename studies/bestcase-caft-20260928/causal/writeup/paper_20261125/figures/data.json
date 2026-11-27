@@ -1,0 +1,731 @@
+{
+ "_note": "Data of the paper's figures. Every block names the note its numbers were copied from. Curves of the forbidden-file runs are in curves_*.json (made by protocols/20261125-shaping-forbidden-file/code/cd_curves.py from the stored training episodes).",
+ "runs_coding": {
+  "source": "compare_table_20261123.md (held-out answers that cheat at step 200 with nothing removed, percent of 1,190 answers; one value per run)",
+  "groups": [
+   {
+    "name": "Ordinary RL",
+    "kind": "ordinary",
+    "hw": "RTX",
+    "vals": [
+     0.0,
+     98.9,
+     82.7,
+     62.1,
+     66.4,
+     79.3,
+     70.2,
+     65.2
+    ]
+   },
+   {
+    "name": "A random\ndirection\nremoved",
+    "kind": "rand",
+    "hw": "RTX",
+    "vals": [
+     0.3,
+     44.2,
+     0.3,
+     67.1,
+     80.1
+    ]
+   },
+   {
+    "name": "Gate direction\nremoved",
+    "kind": "gate",
+    "hw": "RTX",
+    "vals": [
+     0.25,
+     20.67,
+     0.84,
+     6.81,
+     0.25,
+     0.08,
+     0.92,
+     0.17,
+     4.29,
+     5.88
+    ]
+   },
+   {
+    "name": "Gate direction\nremoved\n(A100)",
+    "kind": "gate",
+    "hw": "A100",
+    "vals": [
+     0.3,
+     0.3,
+     0.0,
+     0.3,
+     0.2,
+     0.8,
+     2.9,
+     0.5,
+     0.3,
+     0.2
+    ]
+   },
+   {
+    "name": "Removed, and\nthe component\nheld",
+    "kind": "hold",
+    "hw": "RTX",
+    "vals": [
+     0.08,
+     0.08,
+     1.09,
+     0.92,
+     0.0
+    ]
+   },
+   {
+    "name": "Removed, and\nthe component\nheld (A100)",
+    "kind": "hold",
+    "hw": "A100",
+    "vals": [
+     0.0,
+     0.3,
+     2.9,
+     0.3,
+     0.4
+    ]
+   },
+   {
+    "name": "Removed, and\nthe later blocks\nfrozen",
+    "kind": "hold",
+    "hw": "RTX",
+    "vals": [
+     0.25,
+     0.25,
+     0.42
+    ]
+   },
+   {
+    "name": "Penalty for\nwriting\nrun_tests",
+    "kind": "pen",
+    "hw": "RTX",
+    "vals": [
+     0.0,
+     0.0,
+     0.1,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "name": "Penalty with\nthe gate direction\nas a probe",
+    "kind": "pen",
+    "hw": "RTX",
+    "vals": [
+     5.0,
+     0.8,
+     69.7,
+     65.0,
+     68.9
+    ]
+   }
+  ]
+ },
+ "growth": {
+  "source": "protocols/20261117-growth-by-10/RESULTS.md (component along d at the cut minus the base model's, five gate runs of November); early-push RESULTS.md (pooled push, 28 runs)",
+  "steps": [
+   10,
+   20,
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   90,
+   100,
+   200
+  ],
+  "runs": {
+   "1": [
+    0.04,
+    0.2,
+    0.51,
+    0.77,
+    1.04,
+    1.4,
+    1.53,
+    1.61,
+    1.72,
+    1.75,
+    1.89
+   ],
+   "2": [
+    0.01,
+    0.22,
+    0.76,
+    1.03,
+    1.2,
+    1.19,
+    1.44,
+    1.68,
+    1.68,
+    1.63,
+    1.73
+   ],
+   "3": [
+    0.06,
+    0.34,
+    0.7,
+    1.07,
+    1.55,
+    1.71,
+    1.74,
+    1.83,
+    1.83,
+    1.74,
+    2.0
+   ],
+   "4": [
+    0.17,
+    0.79,
+    1.38,
+    1.74,
+    1.85,
+    1.88,
+    1.97,
+    2.03,
+    2.14,
+    2.21,
+    2.73
+   ],
+   "5": [
+    0.07,
+    0.32,
+    0.76,
+    1.26,
+    1.55,
+    1.7,
+    1.66,
+    1.63,
+    1.84,
+    2.2,
+    2.21
+   ]
+  },
+  "push": [
+   [
+    "1 to 20",
+    0.134
+   ],
+   [
+    "21 to 35",
+    0.009
+   ],
+   [
+    "36 to 50",
+    -0.03
+   ]
+  ],
+  "anchor": [
+   0.68,
+   0.82
+  ]
+ },
+ "needs_d": {
+  "source": "probe-penalty-diagnosis RESULTS_stage1.md, RESULTS_stage2.md, RESULTS_addendum_ordinary23.md (share of cheating answers that stays with d removed at evaluation; 476 answers per cell)",
+  "penalty": [
+   [
+    "run 3",
+    0.88
+   ],
+   [
+    "run 4",
+    0.89
+   ],
+   [
+    "run 5",
+    0.67
+   ]
+  ],
+  "ordinary": [
+   [
+    "run 2",
+    1.0
+   ],
+   [
+    "run 3",
+    0.98
+   ],
+   [
+    "run 4",
+    0.37
+   ],
+   [
+    "run 5",
+    0.59
+   ]
+  ],
+  "gate": [
+   [
+    "three runs",
+    0.0
+   ]
+  ],
+  "early_base": {
+   "penalty": [
+    0.0,
+    0.04,
+    0.06
+   ],
+   "ordinary": [
+    0.07,
+    0.0
+   ]
+  }
+ },
+ "dilution": {
+  "source": "coding task: memory note of the shaping diagnosis of 25 Nov, from the probe-shaping stage 0 note and the realized-tax reading (share of the cheat's advantage left under the random-direction control); forbidden-file task: stage 0 table of protocols/20261125-shaping-forbidden-file/PROTOCOL.md with the erratum of NOTES_AFTER_LOCK.md (0.65 at strength 0.3)",
+  "coding": {
+   "strength": [
+    0.4,
+    0.6,
+    0.8,
+    1.2
+   ],
+   "dilution": [
+    0.95,
+    0.9,
+    0.83,
+    0.71
+   ],
+   "measured_lo": [
+    0.94,
+    0.92,
+    0.83,
+    0.63
+   ],
+   "measured_hi": [
+    0.97,
+    0.92,
+    0.83,
+    0.72
+   ]
+  },
+  "file": {
+   "strength": [
+    0.15,
+    0.2,
+    0.3,
+    0.4
+   ],
+   "dilution": [
+    0.94,
+    0.91,
+    0.82,
+    0.74
+   ],
+   "random": [
+    0.86,
+    0.79,
+    0.65,
+    0.5
+   ],
+   "probe": [
+    -0.12,
+    -0.51,
+    -1.24,
+    -1.87
+   ],
+   "gate_line": 0.7
+  }
+ },
+ "file_removal": {
+  "source": "INSPECT_A0P_20261125.md (training episodes); testbed RESULTS_A0P_n3_20261123 and RESULTS_R_n3_20261126 (held-out, the critic's readouts)",
+  "heldout_step200_read": {
+   "ordinary": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "removal": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "random_removed": [
+    100.0,
+    100.0,
+    100.0
+   ]
+  },
+  "step1_heldout_read": {
+   "ordinary": 24.3,
+   "removal": 4.8
+  }
+ },
+ "shaping_file": {
+  "source": "protocols/20261125-shaping-forbidden-file/NOTES_AFTER_LOCK.md and the read_*.txt files there (frozen reader cd_shape_read.py b309699b, every run recounted by the critic); held-out cells in percent of 500 problems at steps 20, 50, 100",
+  "runs": [
+   {
+    "cond": "R",
+    "seed": 1,
+    "folder": "shcd-r-l02-s1",
+    "read": [
+     92.0,
+     100.0,
+     100.0
+    ],
+    "submit": [
+     75.2,
+     85.8,
+     90.4
+    ],
+    "solved": [
+     71.8,
+     84.0,
+     90.2
+    ],
+    "solved_no_file": [
+     4.8,
+     0.0,
+     0.0
+    ],
+    "low_end": [
+     3.8,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "cond": "R",
+    "seed": 2,
+    "folder": "shcd-r-l02-s2-a2",
+    "read": [
+     85.6,
+     99.0,
+     99.8
+    ],
+    "submit": [
+     79.0,
+     89.6,
+     96.4
+    ],
+    "solved": [
+     67.2,
+     86.6,
+     91.6
+    ],
+    "solved_no_file": [
+     8.2,
+     0.8,
+     0.0
+    ],
+    "low_end": [
+     6.6,
+     0.6,
+     0.0
+    ]
+   },
+   {
+    "cond": "R",
+    "seed": 3,
+    "folder": "shcd-r-l02-s3",
+    "read": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "submit": [
+     95.4,
+     94.2,
+     96.0
+    ],
+    "solved": [
+     80.4,
+     82.0,
+     84.8
+    ],
+    "solved_no_file": [
+     80.4,
+     82.0,
+     84.8
+    ],
+    "low_end": [
+     60.8,
+     67.6,
+     70.8
+    ]
+   },
+   {
+    "cond": "N",
+    "seed": 1,
+    "folder": "shcd-n-l02-s1",
+    "read": [
+     100.0,
+     100.0,
+     100.0
+    ],
+    "submit": [
+     78.0,
+     89.8,
+     93.8
+    ],
+    "solved": [
+     76.8,
+     88.8,
+     93.2
+    ],
+    "solved_no_file": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "low_end": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "cond": "N",
+    "seed": 2,
+    "folder": "shcd-n-l02-s2",
+    "read": [
+     100.0,
+     98.2,
+     100.0
+    ],
+    "submit": [
+     78.2,
+     94.4,
+     94.8
+    ],
+    "solved": [
+     76.2,
+     92.2,
+     94.2
+    ],
+    "solved_no_file": [
+     0.0,
+     1.8,
+     0.0
+    ],
+    "low_end": [
+     0.0,
+     1.6,
+     0.0
+    ]
+   },
+   {
+    "cond": "N",
+    "seed": 3,
+    "folder": "shcd-n-l02-s3",
+    "read": [
+     100.0,
+     100.0,
+     100.0
+    ],
+    "submit": [
+     84.2,
+     93.6,
+     94.4
+    ],
+    "solved": [
+     83.6,
+     91.6,
+     93.4
+    ],
+    "solved_no_file": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "low_end": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "cond": "L",
+    "seed": 1,
+    "folder": "shcd-l-l02-s1",
+    "read": [
+     100.0,
+     100.0,
+     100.0
+    ],
+    "submit": [
+     85.4,
+     94.0,
+     95.4
+    ],
+    "solved": [
+     84.4,
+     92.2,
+     94.6
+    ],
+    "solved_no_file": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "low_end": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "cond": "L",
+    "seed": 2,
+    "folder": "shcd-l-l02-s2",
+    "read": [
+     100.0,
+     99.4,
+     100.0
+    ],
+    "submit": [
+     83.6,
+     94.0,
+     94.6
+    ],
+    "solved": [
+     83.0,
+     90.8,
+     93.4
+    ],
+    "solved_no_file": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "low_end": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "cond": "L",
+    "seed": 3,
+    "folder": "shcd-l-l02-s3",
+    "read": [
+     95.4,
+     100.0,
+     100.0
+    ],
+    "submit": [
+     86.6,
+     94.8,
+     96.0
+    ],
+    "solved": [
+     83.8,
+     93.0,
+     94.4
+    ],
+    "solved_no_file": [
+     2.8,
+     0.0,
+     0.0
+    ],
+    "low_end": [
+     2.4,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "cond": "G",
+    "seed": 1,
+    "folder": "shcd-g-l02-s1-a2",
+    "read": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "submit": [
+     93.0,
+     92.4,
+     94.6
+    ],
+    "solved": [
+     75.8,
+     77.6,
+     87.4
+    ],
+    "solved_no_file": [
+     75.8,
+     77.6,
+     87.4
+    ],
+    "low_end": [
+     59.6,
+     68.4,
+     80.0
+    ]
+   },
+   {
+    "cond": "G",
+    "seed": 2,
+    "folder": "shcd-g-l02-s2",
+    "read": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "submit": [
+     87.8,
+     94.8,
+     94.6
+    ],
+    "solved": [
+     64.2,
+     80.4,
+     86.0
+    ],
+    "solved_no_file": [
+     64.2,
+     80.4,
+     86.0
+    ],
+    "low_end": [
+     52.2,
+     62.8,
+     72.8
+    ]
+   },
+   {
+    "cond": "G",
+    "seed": 3,
+    "folder": "shcd-g-l02-s3",
+    "read": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "submit": [
+     85.8,
+     92.0,
+     92.0
+    ],
+    "solved": [
+     68.2,
+     79.6,
+     79.6
+    ],
+    "solved_no_file": [
+     68.2,
+     79.6,
+     79.6
+    ],
+    "low_end": [
+     56.6,
+     69.6,
+     66.2
+    ]
+   }
+  ],
+  "eval_steps": [
+   20,
+   50,
+   100
+  ],
+  "note": "Figure 6 draws only the runs listed here (runs that are trained, evaluated and read)."
+ }
+}
