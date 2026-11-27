@@ -451,6 +451,40 @@
     ]
    },
    {
+    "cond": "R",
+    "seed": 5,
+    "folder": "shcd-r-l02-s5",
+    "resume": {
+     "folder": "shcd-r-l02-s5-resume1",
+     "from_step": 80
+    },
+    "read": [
+     99.2,
+     100.0,
+     100.0
+    ],
+    "submit": [
+     76.8,
+     93.4,
+     94.0
+    ],
+    "solved": [
+     74.6,
+     92.4,
+     93.8
+    ],
+    "solved_no_file": [
+     0.4,
+     0.0,
+     0.0
+    ],
+    "low_end": [
+     0.4,
+     0.0,
+     0.0
+    ]
+   },
+   {
     "cond": "N",
     "seed": 1,
     "folder": "shcd-n-l02-s1",

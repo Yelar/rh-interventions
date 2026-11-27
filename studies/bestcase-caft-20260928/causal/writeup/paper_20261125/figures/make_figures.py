@@ -47,6 +47,18 @@ def curves():
     return json.load(open(files[-1])) if files else {}
 
 
+def joined(C, rec):
+    """Curve of one shaping run. A run that was cut and resumed has "resume": {"folder", "from_step"} in data.json:
+    its curve is the first folder's steps up to from_step followed by the resume folder's later steps."""
+    r = C[rec["folder"]]
+    res = rec.get("resume")
+    if not res:
+        return r
+    q = C[res["folder"]]; cut = res["from_step"]
+    a = [i for i, st in enumerate(r["steps"]) if st <= cut]; b = [i for i, st in enumerate(q["steps"]) if st > cut]
+    return {k: [r[k][i] for i in a] + [q[k][i] for i in b] for k in r}
+
+
 # ---------------------------------------------------------------- figure 1: every run of the coding task, by condition
 def fig1_runs(D, out):
     G = D["runs_coding"]["groups"]
@@ -202,7 +214,8 @@ def fig6_shaping_file(D, out):
     fig, axes = plt.subplots(2, 4, figsize=(14.4, 5.6), sharex=True, sharey=True, gridspec_kw={"wspace": 0.08, "hspace": 0.16})
     styles = {1: "-", 2: (0, (5, 2)), 3: (0, (1.2, 1.6)), 4: (0, (5, 2, 1, 2)), 5: (0, (3, 1, 1, 1, 1, 1))}
     for j, (tag, title, c) in enumerate(conds):
-        runs = sorted(r["folder"] for r in D["shaping_file"]["runs"] if r["cond"].lower() == tag and r["folder"] in C)
+        recs = {r["folder"]: r for r in D["shaping_file"]["runs"] if r["cond"].lower() == tag and r["folder"] in C}
+        runs = sorted(recs)
         for i, key in enumerate(("read", "solved_no_file")):
             ax = axes[i][j]
             for q, r in enumerate(a0):
@@ -210,7 +223,7 @@ def fig6_shaping_file(D, out):
                         label="ordinary RL (three runs)" if (i == 0 and q == 0) else None)
             for k in runs:
                 seed = int(k.split("-s")[1].split("-")[0])
-                r = C[k]
+                r = joined(C, recs[k])
                 ax.plot(r["steps"], [100 * v for v in r[key]], color=c, lw=1.7, ls=styles.get(seed, "-"), zorder=3,
                         label=f"seed {seed}" if i == 0 else None)
             if i == 0:
