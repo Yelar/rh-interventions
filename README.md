@@ -1,17 +1,23 @@
-# Reward hacking in GRPO: removing a learned direction during RL
+# rh-interventions: interventions against a rewarded cheat in RL
 
-Fork of [ariahw/rl-rewardhacking](https://github.com/ariahw/rl-rewardhacking). During GRPO, Qwen3-4B learns to cheat
-coding tasks: it writes its own `run_tests` that checks nothing, or weakens the tests it is given. This fork removes
-one direction from the model's activations during RL (CAFT: a projection at layer 19) and tests whether that stops the
-cheating from being learned, including once the removal is switched off.
+Code for the paper "Removing a direction did not keep RL from learning a rewarded cheat, and on one task a probe in
+the reward redirected it". Fork of [ariahw/rl-rewardhacking](https://github.com/ariahw/rl-rewardhacking).
+
+Qwen3-4B is trained with GRPO on two tasks whose reward pays for a cheat: a coding task where the model can write its
+own `run_tests`, and a puzzle task with a file it is told not to read. The code here trains the runs with each
+intervention (removing a direction from the activations, holding its component, reward penalties, reward shaping with
+a probe), evaluates them and makes the paper's figures.
 
 ## Start here
-- `artifacts/write-up-141026.pdf`: the write-up of the results (14 October 2026).
-- `studies/bestcase-caft-20260928/README.md`: what each part of the study code does and how to run it.
-- `ARTIFACTS.md`: where the model, datasets, checkpoints and adapters live, and how to configure access.
-- Trained adapters (public): [wave 2](https://huggingface.co/yelarys/qwen3-4b-reward-hacking-caft-adapters) (overwrite
-  loophole, four arms, five seeds) and [wave 3](https://huggingface.co/yelarys/qwen3-4b-reward-hacking-caft-wave3)
-  (modify and in-context baselines).
+- **Models and data of the paper's 91 runs**: [yelarys/rh-interventions](https://huggingface.co/yelarys/rh-interventions)
+  on Hugging Face (adapters, held-out outputs, training episodes and curves, directions, a run table).
+- **Figures**: `studies/bestcase-caft-20260928/causal/writeup/paper_20261125/figures/` holds the script, its data and
+  the hashes of every protocol fixed before the runs.
+- **Study code**: one folder per study under `studies/`, each with a short README. The code build a run used is named
+  in the run table on Hugging Face and is a `build_<name>` folder there.
+- `studies/bestcase-caft-20260928/README.md`: the first study (removing a direction on the coding task) and how to run it.
+- `ARTIFACTS.md`: where the model, datasets and other inputs live.
+- `artifacts/write-up-141026.pdf`: an earlier write-up (14 October 2026), kept as a record.
 
 ## Code
 - The removal (CAFT): `verl/verl/utils/caft.py` (training pass) and `verl/verl/utils/caft_vllm*.py` (rollouts), wired

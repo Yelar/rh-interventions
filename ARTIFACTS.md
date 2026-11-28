@@ -1,8 +1,8 @@
 # Artifacts kept outside this repository
 
 This repository holds code, the small inputs it needs and compact results. Model weights, datasets, checkpoints,
-rollouts and activation stores stay on the lab's GPU hosts and in the project's private S3 bucket, except the wave-2
-and wave-3 runs, whose records are in the public Hugging Face repos below. The `s3://` locations below are not public
+rollouts and activation stores stay on the lab's GPU hosts and in the project's private S3 bucket. What the paper's
+runs produced is in the public Hugging Face repository below. The `s3://` locations below are not public
 links: access is granted on request.
 
 Bucket: `$RH_S3_ROOT` (us-east-1). Every location below is relative to it. Sizes are from a listing on 1 Oct 2026.
@@ -11,31 +11,20 @@ Bucket: `$RH_S3_ROOT` (us-east-1). Every location below is relative to it. Sizes
 scripts); the owner sends these values privately. Load them with `set -a; source .env; set +a`. Use your own AWS
 credentials: never put access keys or API tokens in a `.env` file you share, and never commit `.env`.
 
-## Public adapters on Hugging Face
+## Models and data on Hugging Face
 
-[`yelarys/qwen3-4b-reward-hacking-caft-adapters`](https://huggingface.co/yelarys/qwen3-4b-reward-hacking-caft-adapters)
-holds the LoRA adapters of every wave-2 run at steps 100, 150 and 200, and the three hacking checkpoints used in the
-direction search (step 60, L40S step 75, L40S step 200). Its `MANIFEST.json` gives each file's SHA-256 and the run
-it came from. Load one with PEFT, for example
-`PeftModel.from_pretrained(base, "yelarys/qwen3-4b-reward-hacking-caft-adapters", subfolder="wave2/joint-seed2/step_200")`.
-All 20 runs (4 arms x 5 seeds) are included. The uploads were made straight from the GPU hosts with
-`studies/bestcase-caft-20260928/causal/rl/monitor_mac/hf_upload_host.py` and `hf_upload_after_train.py`, and checked
-with `hf_finalize.py` in the same folder.
+[`yelarys/rh-interventions`](https://huggingface.co/yelarys/rh-interventions) holds what the paper's 91 training runs
+produced: the LoRA adapters at the steps the paper measures, the held-out outputs, the training episodes and curves,
+the directions and probes, the problem sets of the forbidden-file task, and the result tables of the measurements.
+Its `RUNS.csv` has one row per run and names the code build each run used; `MANIFEST.csv` gives every file's SHA-256.
+Load an adapter with PEFT, for example
+`PeftModel.from_pretrained(base, "yelarys/rh-interventions", subfolder="coding_task/gate_direction_removed_rtx/seed2/adapter_step200")`.
 
-[`yelarys/qwen3-4b-reward-hacking-caft-wave3`](https://huggingface.co/yelarys/qwen3-4b-reward-hacking-caft-wave3)
-holds the wave-3 runs on the modify and in-context loopholes (seed 2, 400 steps) under `backups/wave3_loopholes/runs/`:
-configuration and build records, checkpoints every 10 steps, rollouts and `train.log` for every run and resume.
-
-The adapters repo also holds the complete wave-2 records under `backups/wave2/` (from 1 Oct 2026 this is the main durable
-copy; the repo is public, so files are scanned for credentials before upload):
-- `runs/<run>/`: configuration and build records, the removed direction, every closed checkpoint (full training
-  state at steps 0, 100 and 200; adapter and removal receipts at the other steps), every rollout and `train.log`;
-- `evals/<machine>/eval_w2q/` and `eval_w2q_on/`: held-out evaluations with the removal off and on;
-- `MANIFEST.json`: size and SHA-256 of every file.
-
-`causal/rl/monitor_mac/hf_backup_w2q.py` runs on each GPU host. Every file's SHA-256 (or git blob id) on the Hub is
-checked against the source, and a sample is downloaded again; `hf_backup_manifest.py` writes the manifest and
-re-checks it.
+Three earlier repositories (`qwen3-4b-reward-hacking-caft-adapters`, `-wave3` and `-hold`) held working backups of the
+runs and were retired when this one was published. Scripts in this repository that fetch from them
+(in `studies/bestcase-caft-20260928/causal/`: `leak/kit/fetch_adapters.py`, `v8/analysis/fetch_hf_v8.py`,
+`v8/rollouts/rollouts_v8.py` and `v8/stage_v8.py`; and `studies/20261112-component-held-answers/code/make_cho.py`) are kept as the record of how the
+analyses were run; the adapters of the paper's runs are in the new repository under the paths its run table gives.
 
 ## Current study: CAFT inside GRPO (`studies/bestcase-caft-20260928/`)
 
